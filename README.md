@@ -1,5 +1,7 @@
 Forgot to upload the files throughout the weeks
 
+if you want to see if it works make sure to run the SimulationApp.java file
+
 The  first couple weeks there wasn't much but scattered files with nothing connecting them
 just files like location and creatures, i was just thinking of ideas
 
