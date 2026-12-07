@@ -4,14 +4,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class WorldModel {
+public class  SimModel {
     private final int size;
     private final List<Creature> creatures;
     private final List<Food> foods;
     private final Random random;
     private int tickCount;
 
-    public WorldModel(int size) {
+    public  SimModel(int size) {
         this.size = size;
         this.creatures = new ArrayList<>();
         this.foods = new ArrayList<>();
@@ -25,11 +25,11 @@ public class WorldModel {
         foods.clear();
         tickCount = 0;
 
-        for (int i = 0; i < SimulationConfig.INITIAL_FOOD; i++) {
+        for (int i = 0; i < SimConfig.START_FOOD; i++) {
             spawnFoodRandomly();
         }
 
-        for (int i = 0; i < SimulationConfig.INITIAL_CREATURES; i++) {
+        for (int i = 0; i < SimConfig.START_CREATURES; i++) {
             int[] pos = findEmptyCell();
             if (pos != null) {
                 creatures.add(new Creature(pos[0], pos[1]));
@@ -83,8 +83,8 @@ public class WorldModel {
                 c.resetHunger();
             }
             else {
-                c.incrementHunger();
-                if (c.isStarving(SimulationConfig.MAX_HUNGER)) {
+                c.increaseHunger();
+                if (c.isStarving(SimConfig.MAX_HUNGER)) {
                     deadCreatures.add(c);
                 }
             }
@@ -93,9 +93,9 @@ public class WorldModel {
         creatures.removeAll(deadCreatures);
 
         // 2. Randomly respawn food
-        if (foods.size() < SimulationConfig.MAX_FOOD) {
+        if (foods.size() < SimConfig.MAX_FOOD) {
             int roll = random.nextInt(100);
-            if (roll < SimulationConfig.FOOD_RESPAWN_CHANCE) {
+            if (roll < SimConfig.FOOD_RESPAWN_CHANCE) {
                 spawnFoodRandomly();
             }
         }
@@ -179,7 +179,7 @@ public class WorldModel {
         for (Creature c : creatures) {
             if (c.getRow() == row && c.getCol() == col) {
                 return c;
-            }
+                }
         }
         return null;
     }
