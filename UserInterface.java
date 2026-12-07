@@ -12,22 +12,22 @@ import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-public class SimulationApp {
-    private final WorldModel model;
+public class UserInterface{
+    private final SimModel model;
     private final GridPanel gridPanel;
     private final JLabel statusLabel;
     private final JButton playButton;
     private final Timer timer;
     private boolean running = false;
 
-    public SimulationApp() {
-        model = new WorldModel(SimulationConfig.GRID_SIZE);
+    public UserInterface() {
+        model = new SimModel(SimConfig.GRID_SIZE);
         gridPanel = new GridPanel(model, 28);
         statusLabel = new JLabel();
         playButton = new JButton("Play");
         JButton resetButton = new JButton("Reset");
 
-        timer = new Timer(SimulationConfig.TICK_DELAY_MS, e -> {
+        timer = new Timer(SimConfig.TICK_SPEED, e -> {
             model.step();
             refreshUI();
         });
@@ -84,10 +84,10 @@ public class SimulationApp {
     }
 
     private static class GridPanel extends JPanel {
-        private final WorldModel model;
+        private final SimModel model;
         private final int cellSize;
 
-        public GridPanel(WorldModel model, int cellSize) {
+        public GridPanel(SimModel model, int cellSize) {
             this.model = model;
             this.cellSize = cellSize;
             int px = model.getSize() * cellSize;
@@ -116,14 +116,24 @@ public class SimulationApp {
 
                     Food food = model.getFoodAt(r, c);
                     if (food != null) {
-                        g.setColor(new Color(46, 160, 67)); // Green food
-                        g.fillOval(x + 6, y + 6, cellSize - 12, cellSize - 12);
+                        int[] xPoints = {
+                            x + cellSize / 2,     // Top vertex
+                            x + 6,                // Bottom-left vertex
+                            x + cellSize - 6      // Bottom-right vertex
+                        };
+                        int[] yPoints = {
+                            y + 6,                // Top vertex
+                            y + cellSize - 6,     // Bottom-left vertex
+                            y + cellSize - 6      // Bottom-right vertex
+                        };
+                        g.setColor(new Color(46, 160, 67)); // Green triangle food
+                        g.fillPolygon(xPoints, yPoints, 3);
                     }
 
                     Creature creature = model.getCreatureAt(r, c);
                     if (creature != null) {
                         // Shift from blue toward orange/red as hunger approaches MAX_HUNGER
-                        float ratio = Math.min(1f, (float) creature.getHunger() / SimulationConfig.MAX_HUNGER);
+                        float ratio = Math.min(1f, (float) creature.getHunger() / SimConfig.MAX_HUNGER);
                         int red = (int) (30 + ratio * 210);
                         int blue = (int) (220 - ratio * 180);
                         g.setColor(new Color(red, 80, blue));
@@ -135,6 +145,6 @@ public class SimulationApp {
     }
 
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(SimulationApp::new);
+        SwingUtilities.invokeLater(UserInterface::new);
     }
 }
